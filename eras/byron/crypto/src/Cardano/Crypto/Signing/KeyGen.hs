@@ -11,11 +11,15 @@ import Crypto.Random (MonadRandom, getRandomBytes)
 import Data.ByteArray (ScrubbedBytes)
 import qualified Data.ByteString as BS
 
+unsafeCrypto :: Show err => Either err a -> a
+unsafeCrypto = either (panic . show) (\x -> x)
+
 -- TODO: this is just a placeholder for actual (not ready yet) derivation
 -- of keypair from seed in cardano-crypto API
 createKeypairFromSeed :: BS.ByteString -> (CC.XPub, CC.XPrv)
 createKeypairFromSeed seed =
-  let prv = CC.generate seed (mempty :: ScrubbedBytes) in (CC.toXPub prv, prv)
+  let prv = unsafeCrypto $ CC.generate seed (mempty :: ScrubbedBytes)
+   in (CC.toXPub prv, prv)
 
 -- | Generate a key pair. It's recommended to run it with 'runSecureRandom'
 --   from "Cardano.Crypto.Random" because the OpenSSL generator is probably safer

@@ -17,7 +17,7 @@ import Data.ByteString (ByteString)
 import Test.Cardano.Ledger.Shelley.Generator.ShelleyEraGen ()
 
 aliceSigningKey :: Byron.SigningKey
-aliceSigningKey = Byron.SigningKey $ Byron.generate seed (mempty :: ByteString)
+aliceSigningKey = Byron.SigningKey $ either (error . show) id $ Byron.generate seed (mempty :: ByteString)
   where
     seed :: ByteString -- 32 bytes
     seed = "12345678901234567890123456789012"

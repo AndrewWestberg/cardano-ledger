@@ -67,6 +67,9 @@ import NoThunks.Class (InspectHeap (..), NoThunks (..))
 import Text.JSON.Canonical (JSValue (..), toJSString)
 import qualified Text.JSON.Canonical as TJC (FromJSON (..), ToJSON (..))
 
+unsafeCrypto :: Show err => Either err a -> a
+unsafeCrypto = either (panic . show) (\x -> x)
+
 --------------------------------------------------------------------------------
 -- Signature
 --------------------------------------------------------------------------------
@@ -174,7 +177,7 @@ signRaw ::
   Signature Raw
 signRaw pm mTag (SigningKey sk) x =
   Signature
-    (CC.sign (mempty :: ScrubbedBytes) sk (tag <> x))
+    (unsafeCrypto $ CC.sign (mempty :: ScrubbedBytes) sk (tag <> x))
   where
     tag = maybe mempty (signTag pm) mTag
 
@@ -189,7 +192,7 @@ safeSignRaw ::
   ByteString ->
   Signature Raw
 safeSignRaw pm mbTag (SafeSigner (SigningKey sk) (PassPhrase pp)) x =
-  Signature (CC.sign pp sk (tag <> x))
+  Signature (unsafeCrypto $ CC.sign pp sk (tag <> x))
   where
     tag = maybe mempty (signTag pm) mbTag
 

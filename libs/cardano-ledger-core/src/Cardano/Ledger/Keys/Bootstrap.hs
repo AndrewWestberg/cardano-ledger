@@ -161,7 +161,8 @@ makeBootstrapWitness txBodyHash byronSigningKey addrAttributes =
     (vk, cc) = unpackByronVKey $ Byron.toVerification byronSigningKey
     signature =
       SignedDSIGN . coerceSignature $
-        WC.sign
-          (mempty :: ByteString)
-          (Byron.unSigningKey byronSigningKey)
-          (Hash.hashToBytes txBodyHash)
+        either (error . show) id
+          $ WC.sign
+              (mempty :: ByteString)
+              (Byron.unSigningKey byronSigningKey)
+              (Hash.hashToBytes txBodyHash)

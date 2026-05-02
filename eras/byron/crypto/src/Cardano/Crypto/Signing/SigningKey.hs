@@ -18,20 +18,29 @@ import qualified Cardano.Crypto.Wallet as CC
 import Cardano.Ledger.Binary (
   DecCBOR (..),
   Decoder,
+  DecoderError (..),
   EncCBOR (..),
   Encoding,
   FromCBOR (..),
   ToCBOR (..),
+  cborError,
   fromByronCBOR,
   toByronCBOR,
-  toCborError,
  )
 import qualified Cardano.Ledger.Binary.Plain as Plain
-import Cardano.Prelude hiding (toCborError)
+import Cardano.Prelude hiding (cborError)
 import Formatting (bprint)
 import Formatting.Buildable
 import qualified GHC.Show
 import NoThunks.Class (InspectHeap (..), NoThunks (..))
+
+toCborXPrvError :: Either CC.XPrvError a -> Decoder s a
+toCborXPrvError = either
+  (\err -> cborError $ DecoderErrorCustom "XPrv" (show err))
+  pure
+
+toPlainXPrvError :: Either CC.XPrvError a -> Plain.Decoder s a
+toPlainXPrvError = either (panic . show) pure
 
 -- | Wrapper around 'CC.XPrv'.
 type SigningKey :: Type
@@ -62,13 +71,13 @@ encCBORXPrv :: CC.XPrv -> Encoding
 encCBORXPrv a = encCBOR $ CC.unXPrv a
 
 decCBORXPrv :: Decoder s CC.XPrv
-decCBORXPrv = toCborError . CC.xprv =<< decCBOR @ByteString
+decCBORXPrv = toCborXPrvError . CC.xprv =<< decCBOR @ByteString
 
 toCBORXPrv :: CC.XPrv -> Plain.Encoding
 toCBORXPrv a = toCBOR $ CC.unXPrv a
 
 fromCBORXPrv :: Plain.Decoder s CC.XPrv
-fromCBORXPrv = toCborError . CC.xprv =<< fromCBOR @ByteString
+fromCBORXPrv = toPlainXPrvError . CC.xprv =<< fromCBOR @ByteString
 
 instance ToCBOR SigningKey where
   toCBOR = toByronCBOR

@@ -107,7 +107,7 @@ import Text.PrettyPrint.HughesPJ (Doc)
 genSigningKey :: Gen SigningKey
 genSigningKey = do
   seed <- genByteString 32
-  pure (Byron.SigningKey $ Byron.generate seed (mempty :: ByteString))
+  pure (Byron.SigningKey $ either (error . show) id $ Byron.generate seed (mempty :: ByteString))
 
 -- | Generate a pair, A Byron address, and the key that can sign it.
 genAddrPair :: Network -> Gen (BootstrapAddress, Byron.SigningKey)

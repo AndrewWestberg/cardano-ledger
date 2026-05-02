@@ -509,7 +509,7 @@ exampleAccountAddress :: AccountAddress
 exampleAccountAddress = AccountAddress Testnet (AccountId (keyToCredential exampleStakeKey))
 
 exampleByronSigningKey :: Byron.SigningKey
-exampleByronSigningKey = Byron.SigningKey $ Byron.generate seed (mempty :: ByteString)
+exampleByronSigningKey = Byron.SigningKey $ either (error . show) id $ Byron.generate seed (mempty :: ByteString)
   where
     seed = "12345678901234567890123456789012" :: ByteString
 

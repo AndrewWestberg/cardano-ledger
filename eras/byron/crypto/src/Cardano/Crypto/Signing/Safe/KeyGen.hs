@@ -11,9 +11,12 @@ import Cardano.Prelude
 import Crypto.Random (MonadRandom, getRandomBytes)
 import qualified Data.ByteString as BS
 
+unsafeCrypto :: Show err => Either err a -> a
+unsafeCrypto = either (panic . show) (\x -> x)
+
 safeCreateKeypairFromSeed :: BS.ByteString -> PassPhrase -> (CC.XPub, CC.XPrv)
 safeCreateKeypairFromSeed seed (PassPhrase pp) =
-  let prv = CC.generate seed pp in (CC.toXPub prv, prv)
+  let prv = unsafeCrypto $ CC.generate seed pp in (CC.toXPub prv, prv)
 
 -- NB. It's recommended to run it with 'runSecureRandom' from
 -- "Cardano.Crypto.Random" because the OpenSSL generator is probably safer than
