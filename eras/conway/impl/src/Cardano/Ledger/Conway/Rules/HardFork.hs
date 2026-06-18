@@ -76,6 +76,7 @@ hardforkTransition = do
             esLStateL . lsCertStateL %~ updateDRepDelegations
         | pvMajor newPv == natVersion @11 =
             esLStateL . lsCertStateL . certPStateL %~ populateVRFKeyHashes
+              . esLStateL . lsUTxOStateL . utxosGovStateL . committeeGovStateL .~ SNothing
         | otherwise = id
   pure $ update epochState
 
